@@ -12,6 +12,14 @@ app.get("/", (req, res)=>{
     res.send(data)
 })
 
+app.get("/paneer", (req, res)=>{
+    res.send("yes, we can serve paneer!")
+})
+
+app.post("/person", (req, res)=>{
+    res.send(`data saved successfully`)
+})
+
 app.listen(port, ()=>{
     console.log(`server is listening on port ${port}`)
 })
