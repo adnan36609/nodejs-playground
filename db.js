@@ -1,7 +1,7 @@
 const mongoose= require("mongoose")
 
 //mongodb connection url
-const mongoUrl= "mongodb://localhost:27017/hotels"
+const mongoUrl= process.env.MONGO_URL || process.env.MONGOURL_LOCAL
 
 //setup mongodb connection
 mongoose.connect(mongoUrl)
