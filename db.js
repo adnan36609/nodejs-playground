@@ -1,7 +1,7 @@
 const mongoose= require("mongoose")
 
 //mongodb connection url
-const mongoUrl= process.env.MONGO_URL || process.env.MONGOURL_LOCAL
+const mongoUrl= /*process.env.MONGO_URL ||*/ process.env.MONGOURL_LOCAL
 
 //setup mongodb connection
 mongoose.connect(mongoUrl)

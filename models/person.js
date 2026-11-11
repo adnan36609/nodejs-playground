@@ -45,11 +45,11 @@ const personSchema = new mongoose.Schema({
 });
 
 //implementing encryption using bcrypt
-personSchema.pre("save", async (next) => {
+personSchema.pre("save", async function () {
   const person = this;
 
   //hash the password only if its new or being modified
-  if (!person.isModified("password")) return next();
+  if (!person.isModified("password")) return;
   try {
     //create salt for adding
     const salt = await bcrypt.genSalt(10);
@@ -57,14 +57,12 @@ personSchema.pre("save", async (next) => {
     const hashedPassword = await bcrypt.hash(person.password, salt);
     //override the plain password with new password
     person.password = hashedPassword;
-
-    next();
   } catch (e) {
-    return next(e);
+    throw e;
   }
 });
 
-personSchema.methods.comparePassword = async (candidatePassword) => {
+personSchema.methods.comparePassword = async function (candidatePassword) {
   try {
     const isMatch = await bcrypt.compare(candidatePassword, this.password);
     return isMatch;

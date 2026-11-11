@@ -1,6 +1,37 @@
 const express = require("express");
 const router = express.Router();
 const person = require("../models/person");
+const { jwtAuthMiddleware, generateToken } = require("../jwt");
+
+//login route for jwt:
+router.post("/login", async (req, res) => {
+  try {
+    //extract the username and password from request body
+    const { username, password } = req.body;
+
+    //find user by username
+    const user = await person.findOne({ username: username });
+
+    //if user doesn't exist or password doesnt match, return error
+    if (!user || !user.comparePassword(password)) {
+      return res.status(401).json({ error: "invalid username or password" });
+    }
+
+    //generate token
+    const payload = {
+      id: user.id,
+      username: user.username,
+    };
+
+    const token = generateToken(payload);
+
+    //return token as response
+    res.json({ token });
+  } catch (e) {
+    console.log("error : ", e);
+    res.status(500).json({ message: "internal server error" });
+  }
+});
 
 //person endpoint
 router.post("/", async (req, res) => {
@@ -10,7 +41,16 @@ router.post("/", async (req, res) => {
     const result = await newPerson.save();
 
     console.log(`data saved`);
-    res.status(200).json(result);
+
+    const payload = {
+      id: result.id,
+      username: result.username,
+    };
+
+    const token = generateToken(payload);
+    console.log("token is: ", token);
+
+    res.status(200).json({ result: result, token: token });
   } catch (e) {
     console.log(e);
     res.status(500).json({ error: "internal server error" });
@@ -18,7 +58,7 @@ router.post("/", async (req, res) => {
 });
 
 //get method to get the person
-router.get("/", async (req, res) => {
+router.get("/", jwtAuthMiddleware, async (req, res) => {
   try {
     const data = await person.find();
     console.log("data fetched");
@@ -78,7 +118,7 @@ router.delete("/:id", async (req, res) => {
     }
 
     console.log(`data deleted`);
-    res.status(200).json({message: "person removed successfylly"});
+    res.status(200).json({ message: "person removed successfylly" });
   } catch (e) {
     console.log("error: ", e);
     res.status(500).json({ error: "internal server error" });
