@@ -33,6 +33,22 @@ router.post("/login", async (req, res) => {
   }
 });
 
+//profile route
+router.get("/profile", jwtAuthMiddleware, async (req, res) => {
+  try {
+    const userData = req.user_payload;
+    console.log("user data : ", userData);
+
+    const userId = userData.id;
+    const user = await person.findById(userId);
+
+    res.status(200).json(user);
+  } catch (e) {
+    console.log("error", e);
+    res.status(500).json({ message: "internal server error" });
+  }
+});
+
 //person endpoint
 router.post("/", async (req, res) => {
   try {
